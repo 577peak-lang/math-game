@@ -4,7 +4,7 @@
   "description": "5以内加减法互动游戏",
   "start_url": "/index.html",
   "display": "fullscreen",
-  "orientation": "portrait",
+  "orientation": "landscape",
   "background_color": "#87CEEB",
   "theme_color": "#4ECDC4",
   "icons": [

@@ -6,6 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#4ECDC4">
+    <meta name="screen-orientation" content="landscape">
     <title>小七的数学乐园 - 5以内加减法</title>
     <link rel="manifest" href="manifest.json">
     <style>
@@ -15,15 +16,20 @@
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
-        body {
-            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
+        html, body {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
             background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
-            touch-action: manipulation;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
         }
         #game-container {
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             position: relative;
         }
         #ui-layer {
@@ -37,38 +43,41 @@
         }
         #question-box {
             position: absolute;
-            top: 20px;
+            top: 5vh;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(255,255,255,0.95);
-            padding: 15px 30px;
+            padding: 1.5vh 3vw;
             border-radius: 20px;
             box-shadow: 0 8px 30px rgba(0,0,0,0.15);
             text-align: center;
+            z-index: 20;
         }
         #question-text {
-            font-size: 32px;
+            font-size: 5vh;
             color: #333;
             font-weight: bold;
         }
         #answer-buttons {
             position: absolute;
-            bottom: 60px;
+            bottom: 8vh;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 15px;
+            gap: 2vw;
+            z-index: 20;
         }
         .answer-btn {
-            width: 70px;
-            height: 70px;
+            width: 12vw;
+            height: 12vw;
+            max-width: 80px;
+            max-height: 80px;
             border: none;
             border-radius: 15px;
-            font-size: 28px;
+            font-size: 4vh;
             font-weight: bold;
             cursor: pointer;
             pointer-events: auto;
-            transition: transform 0.1s, box-shadow 0.1s;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
         }
         .answer-btn:active {
@@ -84,11 +93,12 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 60px;
+            font-size: 8vh;
             font-weight: bold;
             opacity: 0;
             transition: opacity 0.3s;
             text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            z-index: 30;
         }
         #feedback.correct {
             color: #4ECDC4;
@@ -99,10 +109,10 @@
         
         #next-btn {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 24px;
-            font-size: 18px;
+            bottom: 2vh;
+            right: 3vw;
+            padding: 1vh 3vw;
+            font-size: 2.5vh;
             background: #4ECDC4;
             color: white;
             border: none;
@@ -111,6 +121,7 @@
             pointer-events: auto;
             display: none;
             box-shadow: 0 4px 15px rgba(78,205,196,0.4);
+            z-index: 20;
         }
         #next-btn:active {
             background: #3DBDB5;
@@ -118,24 +129,26 @@
         
         #score-display {
             position: absolute;
-            top: 20px;
-            right: 20px;
+            top: 5vh;
+            right: 3vw;
             background: rgba(255,255,255,0.9);
-            padding: 10px 15px;
+            padding: 1vh 2vw;
             border-radius: 10px;
-            font-size: 18px;
+            font-size: 2.5vh;
             color: #333;
+            z-index: 20;
         }
         #hint-text {
             position: absolute;
-            bottom: 160px;
+            bottom: 22vh;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 18px;
+            font-size: 2.2vh;
             color: #666;
             background: rgba(255,255,255,0.8);
-            padding: 10px 30px;
+            padding: 1vh 2vw;
             border-radius: 10px;
+            z-index: 20;
         }
     </style>
 </head>
@@ -194,9 +207,9 @@
             scene.background = new THREE.Color(0x87CEEB);
             scene.fog = new THREE.Fog(0x87CEEB, 50, 150);
 
-            // 相机 - 从前方俯视，可以看到前面的草地
+            // 相机 - 横屏视角
             camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 12, 18);
+            camera.position.set(0, 8, 20);
             camera.lookAt(0, 2, 0);
 
             // 渲染器
@@ -693,9 +706,18 @@
 
         document.getElementById('next-btn').onclick = generateQuestion;
 
+        function updateCamera() {
+            const aspect = window.innerWidth / window.innerHeight;
+            if (!camera) {
+                camera = new THREE.PerspectiveCamera(60, aspect, 0.1, 1000);
+            } else {
+                camera.aspect = aspect;
+                camera.updateProjectionMatrix();
+            }
+        }
+
         function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
+            updateCamera();
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
