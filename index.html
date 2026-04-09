@@ -337,82 +337,13 @@
         }
 
         function createAnimals() {
-            // 加载艾莎公主模型
-            loadElsaModel('baimo/model/elsa_model.fbx');
-        }
-
-        let elsaModel = null;
-        let elsaMixer = null;
-
-        function loadElsaModel(modelPath) {
-            const loader = new THREE.FBXLoader();
-            
-            loader.load(
-                modelPath,
-                function (object) {
-                    elsaModel = object;
-                    
-                    // 设置材质
-                    object.traverse(function (child) {
-                        if (child.isMesh) {
-                            child.castShadow = true;
-                            child.receiveShadow = true;
-                            
-                            // 调整材质使其更鲜艳
-                            if (child.material) {
-                                child.material.needsUpdate = true;
-                            }
-                        }
-                    });
-                    
-                    // 创建多个艾莎，分散在场景中
-                    const positions = [
-                        { x: -12, z: 2, scale: 1.5 },
-                        { x: 12, z: 2, scale: 1.5 },
-                        { x: 0, z: -8, scale: 1.5 },
-                        { x: 5, z: 10, scale: 1.5 }
-                    ];
-                    
-                    positions.forEach((pos, index) => {
-                        const elsa = object.clone();
-                        elsa.position.set(pos.x, 0, pos.z);
-                        elsa.scale.setScalar(pos.scale);
-                        elsa.rotation.y = Math.random() * 0.5 - 0.25;
-                        elsa.userData = { 
-                            originalY: 0, 
-                            originalRotY: elsa.rotation.y,
-                            isHappy: false 
-                        };
-                        
-                        // 缩放身体
-                        elsa.scale.y = 1.8;
-                        elsa.scale.x = 1.2;
-                        elsa.scale.z = 1.2;
-                        
-                        scene.add(elsa);
-                        animals.push(elsa);
-                    });
-                    
-                    console.log('艾莎模型加载成功');
-                },
-                function (xhr) {
-                    console.log((xhr.loaded / xhr.total * 100) + '% 已加载');
-                },
-                function (error) {
-                    console.error('模型加载失败:', error);
-                    // 如果加载失败，创建备用艾莎
-                    createBackupElsa();
-                }
-            );
-        }
-
-        // 备用方案：用代码创建简易版艾莎
-        function createBackupElsa() {
-            console.log('使用备用艾莎模型');
+            // 直接创建代码版本的艾莎（更稳定）
+            console.log('正在创建艾莎公主...');
             createElsa(-12, 2);
             createElsa(12, 2);
             createElsa(0, -8);
             createElsa(5, 10);
+            console.log('艾莎创建完成');
         }
 
         function createElsa(x, z) {
