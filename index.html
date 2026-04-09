@@ -167,6 +167,7 @@
     </div>
     
     <script src="https://unpkg.com/three@0.154.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.154.0/examples/jsm/loaders/FBXLoader.js"></script>
     <script>
         // 游戏状态
         const gameState = {
@@ -336,14 +337,178 @@
         }
 
         function createAnimals() {
-            // 小熊 - 左边草地上
-            createAnimal(-12, 0, 'bear', 0x8B4513);
-            // 小兔子 - 右边草地上
-            createAnimal(12, 0, 'rabbit', 0xFFFFFF);
-            // 小猫 - 前面
-            createAnimal(0, -6, 'cat', 0xFFA500);
-            // 小狗 - 后面
-            createAnimal(5, 8, 'dog', 0xD2691E);
+            // 加载艾莎公主模型
+            loadElsaModel('baimo/model/elsa_model.fbx');
+        }
+
+        let elsaModel = null;
+        let elsaMixer = null;
+
+        function loadElsaModel(modelPath) {
+            const loader = new THREE.FBXLoader();
+            
+            loader.load(
+                modelPath,
+                function (object) {
+                    elsaModel = object;
+                    
+                    // 设置材质
+                    object.traverse(function (child) {
+                        if (child.isMesh) {
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                            
+                            // 调整材质使其更鲜艳
+                            if (child.material) {
+                                child.material.needsUpdate = true;
+                            }
+                        }
+                    });
+                    
+                    // 创建多个艾莎，分散在场景中
+                    const positions = [
+                        { x: -12, z: 2, scale: 1.5 },
+                        { x: 12, z: 2, scale: 1.5 },
+                        { x: 0, z: -8, scale: 1.5 },
+                        { x: 5, z: 10, scale: 1.5 }
+                    ];
+                    
+                    positions.forEach((pos, index) => {
+                        const elsa = object.clone();
+                        elsa.position.set(pos.x, 0, pos.z);
+                        elsa.scale.setScalar(pos.scale);
+                        elsa.rotation.y = Math.random() * 0.5 - 0.25;
+                        elsa.userData = { 
+                            originalY: 0, 
+                            originalRotY: elsa.rotation.y,
+                            isHappy: false 
+                        };
+                        
+                        // 缩放身体
+                        elsa.scale.y = 1.8;
+                        elsa.scale.x = 1.2;
+                        elsa.scale.z = 1.2;
+                        
+                        scene.add(elsa);
+                        animals.push(elsa);
+                    });
+                    
+                    console.log('艾莎模型加载成功');
+                },
+                function (xhr) {
+                    console.log((xhr.loaded / xhr.total * 100) + '% 已加载');
+                },
+                function (error) {
+                    console.error('模型加载失败:', error);
+                    // 如果加载失败，创建备用艾莎
+                    createBackupElsa();
+                }
+            );
+        }
+
+        // 备用方案：用代码创建简易版艾莎
+        function createBackupElsa() {
+            console.log('使用备用艾莎模型');
+            createElsa(-12, 2);
+            createElsa(12, 2);
+            createElsa(0, -8);
+            createElsa(5, 10);
+        }
+
+        function createElsa(x, z) {
+            const elsaGroup = new THREE.Group();
+            elsaGroup.position.set(x, 0, z);
+            elsaGroup.userData = { originalY: 0, originalRotY: 0, isHappy: false };
+
+            // 身体 - 蓝色公主裙
+            const dressMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x4FC3F7, 
+                shininess: 30,
+                specular: 0xffffff
+            });
+            
+            // 裙子
+            const skirtGeometry = new THREE.ConeGeometry(1.2, 2.5, 8);
+            const skirt = new THREE.Mesh(skirtGeometry, dressMaterial);
+            skirt.position.y = 1.2;
+            skirt.rotation.x = Math.PI;
+            elsaGroup.add(skirt);
+
+            // 上身
+            const topGeometry = new THREE.CylinderGeometry(0.5, 0.7, 1.2, 8);
+            const top = new THREE.Mesh(topGeometry, dressMaterial);
+            top.position.y = 2.5;
+            elsaGroup.add(top);
+
+            // 头
+            const headGeometry = new THREE.SphereGeometry(0.5, 16, 16);
+            const skinMaterial = new THREE.MeshPhongMaterial({ color: 0xFFE0BD });
+            const head = new THREE.Mesh(headGeometry, skinMaterial);
+            head.position.y = 3.5;
+            elsaGroup.add(head);
+
+            // 头发 - 金色
+            const hairMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xFFD700, 
+                shininess: 50 
+            });
+            
+            // 后面头发
+            const backHairGeometry = new THREE.SphereGeometry(0.55, 16, 16);
+            backHairGeometry.scale(1, 1.3, 1);
+            const backHair = new THREE.Mesh(backHairGeometry, hairMaterial);
+            backHair.position.set(0, 3.4, -0.2);
+            elsaGroup.add(backHair);
+
+            // 头顶发髻
+            const bunGeometry = new THREE.SphereGeometry(0.25, 8, 8);
+            const bun = new THREE.Mesh(bunGeometry, hairMaterial);
+            bun.position.set(0, 4.1, 0);
+            elsaGroup.add(bun);
+
+            // 皇冠
+            const crownMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xFFD700, 
+                shininess: 80 
+            });
+            const crownGeometry = new THREE.CylinderGeometry(0.35, 0.4, 0.15, 6);
+            const crown = new THREE.Mesh(crownGeometry, crownMaterial);
+            crown.position.set(0, 3.9, 0.1);
+            crown.rotation.x = -0.3;
+            elsaGroup.add(crown);
+
+            // 皇冠尖
+            const tipGeometry = new THREE.ConeGeometry(0.08, 0.25, 4);
+            const tip = new THREE.Mesh(tipGeometry, crownMaterial);
+            tip.position.set(0, 4.05, 0.1);
+            elsaGroup.add(tip);
+
+            // 眼睛
+            const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.15, 3.55, 0.4);
+            elsaGroup.add(leftEye);
+            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.15, 3.55, 0.4);
+            elsaGroup.add(rightEye);
+
+            // 手臂
+            const armGeometry = new THREE.CapsuleGeometry(0.1, 0.8, 4, 8);
+            const leftArm = new THREE.Mesh(armGeometry, skinMaterial);
+            leftArm.position.set(-0.7, 2.3, 0);
+            leftArm.rotation.z = 0.3;
+            elsaGroup.add(leftArm);
+            const rightArm = new THREE.Mesh(armGeometry, skinMaterial);
+            rightArm.position.set(0.7, 2.3, 0);
+            rightArm.rotation.z = -0.3;
+            elsaGroup.add(rightArm);
+
+            // 缩放
+            elsaGroup.scale.setScalar(1.5);
+
+            scene.add(elsaGroup);
+            animals.push(elsaGroup);
         }
 
         function createAnimal(x, z, type, color) {
