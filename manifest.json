@@ -1,0 +1,22 @@
+{
+  "name": "小七的数学乐园",
+  "short_name": "数学乐园",
+  "description": "5以内加减法互动游戏",
+  "start_url": "/index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#87CEEB",
+  "theme_color": "#4ECDC4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
