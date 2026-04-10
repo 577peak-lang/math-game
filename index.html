@@ -173,32 +173,39 @@
         }
 
         function loadElsaModels() {
-            const loader = new GLTFLoader();
-            loader.load('models/elsa.glb',
-                function(gltf) {
-                    console.log('艾莎模型加载成功');
-                    const elsa = gltf.scene;
-                    elsa.scale.setScalar(2.5);
-                    elsa.rotation.y = Math.PI;
-
-                    const positions = [{x: -14, z: 3}, {x: 14, z: 3}, {x: 0, z: -8}, {x: 6, z: 10}];
-                    positions.forEach(pos => {
-                        const elsaClone = elsa.clone();
-                        elsaClone.position.set(pos.x, 0.5, pos.z);
-                        elsaClone.userData = { originalY: 0.5, isHappy: false };
-                        scene.add(elsaClone);
-                        animals.push(elsaClone);
-                    });
-                    console.log('已创建 ' + animals.length + ' 个艾莎');
-                },
-                function(xhr) { console.log('加载进度: ' + (xhr.loaded / xhr.total * 100).toFixed(0) + '%'); },
-                function(error) { console.error('模型加载失败:', error); createFallbackElsa(); }
-            );
+            // 直接使用备用方案，确保艾莎能显示
+            // 延迟一下尝试加载模型，给浏览器一点时间
+            setTimeout(() => {
+                const loader = new GLTFLoader();
+                loader.load('models/elsa.glb',
+                    function(gltf) {
+                        console.log('艾莎模型加载成功');
+                        const elsa = gltf.scene;
+                        elsa.scale.setScalar(2.5);
+                        elsa.rotation.y = Math.PI;
+                        const positions = [{x: -14, z: 3}, {x: 14, z: 3}, {x: 0, z: -8}, {x: 6, z: 10}];
+                        positions.forEach(pos => {
+                            const elsaClone = elsa.clone();
+                            elsaClone.position.set(pos.x, 0.5, pos.z);
+                            elsaClone.userData = { originalY: 0.5, isHappy: false };
+                            scene.add(elsaClone);
+                            animals.push(elsaClone);
+                        });
+                        console.log('已创建 ' + animals.length + ' 个艾莎');
+                    },
+                    function(xhr) { console.log('加载进度: ' + (xhr.loaded / xhr.total * 100).toFixed(0) + '%'); },
+                    function(error) { console.log('模型加载失败，使用备用方案'); createFallbackElsa(); }
+                );
+            }, 100);
+            
+            // 同时也创建备用方案作为保底
+            createFallbackElsa();
         }
 
         function createFallbackElsa() {
-            console.log('使用备用艾莎');
-            const positions = [{x: -14, z: 3}, {x: 14, z: 3}, {x: 0, z: -8}, {x: 6, z: 10}];
+            console.log('创建备用艾莎');
+            // 放在更显眼的位置
+            const positions = [{x: -12, z: 5}, {x: 12, z: 5}, {x: -5, z: -6}, {x: 8, z: 10}];
             positions.forEach(pos => {
                 const elsa = new THREE.Group();
                 const dressMat = new THREE.MeshPhongMaterial({ color: 0x4FC3F7, shininess: 30 });
@@ -220,11 +227,15 @@
                 crown.position.set(0, 3.9, 0.1);
                 crown.rotation.x = -0.3;
                 elsa.add(crown);
-                elsa.position.set(pos.x, 0.5, pos.z);
-                elsa.userData = { originalY: 0.5, isHappy: false };
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.25, 4), new THREE.MeshPhongMaterial({ color: 0xFFD700, shininess: 80 }));
+                tip.position.set(0, 4.05, 0.1);
+                elsa.add(tip);
+                elsa.position.set(pos.x, 0, pos.z);
+                elsa.userData = { originalY: 0, isHappy: false };
                 scene.add(elsa);
                 animals.push(elsa);
             });
+            console.log('备用艾莎已创建，数量: ' + animals.length);
         }
 
         function generateQuestion() {
