@@ -2,162 +2,38 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#4ECDC4">
-    <meta name="screen-orientation" content="landscape">
     <title>小七的数学乐园 - 5以内加减法</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
-            touch-action: none;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-        #game-container {
-            width: 100%;
-            height: 100%;
-            position: relative;
-        }
-        #ui-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 10;
-        }
-        #question-box {
-            position: absolute;
-            top: 5vh;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255,255,255,0.95);
-            padding: 1.5vh 3vw;
-            border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-            text-align: center;
-            z-index: 20;
-        }
-        #question-text {
-            font-size: 5vh;
-            color: #333;
-            font-weight: bold;
-        }
-        #answer-buttons {
-            position: absolute;
-            bottom: 8vh;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 2vw;
-            z-index: 20;
-        }
-        .answer-btn {
-            width: 12vw;
-            height: 12vw;
-            max-width: 80px;
-            max-height: 80px;
-            border: none;
-            border-radius: 15px;
-            font-size: 4vh;
-            font-weight: bold;
-            cursor: pointer;
-            pointer-events: auto;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-        .answer-btn:active {
-            transform: scale(0.9);
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%); touch-action: none; }
+        #game-container { width: 100%; height: 100%; position: relative; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        #question-box { position: absolute; top: 5vh; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.95); padding: 1.5vh 3vw; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); text-align: center; z-index: 20; }
+        #question-text { font-size: 5vh; color: #333; font-weight: bold; }
+        #answer-buttons { position: absolute; bottom: 8vh; left: 50%; transform: translateX(-50%); display: flex; gap: 2vw; z-index: 20; }
+        .answer-btn { width: 12vw; max-width: 80px; height: 12vw; max-height: 80px; border: none; border-radius: 15px; font-size: 4vh; font-weight: bold; cursor: pointer; pointer-events: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .answer-btn:active { transform: scale(0.9); }
         .btn-1 { background: #FF6B6B; color: white; }
         .btn-2 { background: #4ECDC4; color: white; }
         .btn-3 { background: #FFE66D; color: #333; }
         .btn-4 { background: #95E1D3; color: #333; }
-        
-        #feedback {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 8vh;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.3s;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-            z-index: 30;
-        }
-        #feedback.correct {
-            color: #4ECDC4;
-        }
-        #feedback.wrong {
-            color: #FF6B6B;
-        }
-        
-        #next-btn {
-            position: absolute;
-            bottom: 2vh;
-            right: 3vw;
-            padding: 1vh 3vw;
-            font-size: 2.5vh;
-            background: #4ECDC4;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            pointer-events: auto;
-            display: none;
-            box-shadow: 0 4px 15px rgba(78,205,196,0.4);
-            z-index: 20;
-        }
-        #next-btn:active {
-            background: #3DBDB5;
-        }
-        
-        #score-display {
-            position: absolute;
-            top: 5vh;
-            right: 3vw;
-            background: rgba(255,255,255,0.9);
-            padding: 1vh 2vw;
-            border-radius: 10px;
-            font-size: 2.5vh;
-            color: #333;
-            z-index: 20;
-        }
-        #hint-text {
-            position: absolute;
-            bottom: 22vh;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 2.2vh;
-            color: #666;
-            background: rgba(255,255,255,0.8);
-            padding: 1vh 2vw;
-            border-radius: 10px;
-            z-index: 20;
-        }
+        #feedback { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 8vh; font-weight: bold; opacity: 0; transition: opacity 0.3s; text-shadow: 2px 2px 8px rgba(0,0,0,0.3); z-index: 30; }
+        #feedback.correct { color: #4ECDC4; }
+        #feedback.wrong { color: #FF6B6B; }
+        #next-btn { position: absolute; bottom: 2vh; right: 3vw; padding: 1vh 3vw; font-size: 2.5vh; background: #4ECDC4; color: white; border: none; border-radius: 12px; cursor: pointer; pointer-events: auto; display: none; box-shadow: 0 4px 15px rgba(78,205,196,0.4); z-index: 20; }
+        #score-display { position: absolute; top: 5vh; right: 3vw; background: rgba(255,255,255,0.9); padding: 1vh 2vw; border-radius: 10px; font-size: 2.5vh; color: #333; z-index: 20; }
+        #hint-text { position: absolute; bottom: 22vh; left: 50%; transform: translateX(-50%); font-size: 2.2vh; color: #666; background: rgba(255,255,255,0.8); padding: 1vh 2vw; border-radius: 10px; z-index: 20; }
     </style>
 </head>
 <body>
     <div id="game-container">
         <div id="ui-layer">
-            <div id="question-box">
-                <div id="question-text">点击苹果树开始</div>
-            </div>
+            <div id="question-box"><div id="question-text">准备开始...</div></div>
             <div id="score-display">⭐: <span id="score">0</span></div>
             <div id="hint-text">点击左边的树，掉下苹果吧！</div>
             <div id="answer-buttons"></div>
@@ -165,21 +41,28 @@
             <button id="next-btn">下一题 →</button>
         </div>
     </div>
-    
-    <script src="https://unpkg.com/three@0.154.0/build/three.min.js"></script>
-    <script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
         // 游戏状态
         const gameState = {
-            leftTarget: 0,
-            rightTarget: 0,
-            leftCount: 0,
-            rightCount: 0,
-            currentAnswer: 0,
-            score: 0,
+            leftTarget: 0, rightTarget: 0,
+            leftCount: 0, rightCount: 0,
+            currentAnswer: 0, score: 0,
             waitingAnswer: false,
-            canClickLeft: false,
-            canClickRight: false,
-            phase: 'start' // start, left, right, answer
+            canClickLeft: false, canClickRight: false,
+            phase: 'start'
         };
 
         // Three.js 变量
@@ -191,28 +74,16 @@
 
         // 初始化
         init();
-        animate();
-        generateQuestion();
-
-        // 注册 Service Worker (支持离线)
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('service-worker.js')
-            .then(() => console.log('Service Worker 已注册'))
-            .catch(err => console.log('Service Worker 注册失败:', err));
-        }
 
         function init() {
-            // 场景
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x87CEEB);
             scene.fog = new THREE.Fog(0x87CEEB, 50, 150);
 
-            // 相机 - 横屏视角
             camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 8, 20);
-            camera.lookAt(0, 2, 0);
+            camera.position.set(0, 10, 22);
+            camera.lookAt(0, 3, 0);
 
-            // 渲染器
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.shadowMap.enabled = true;
@@ -220,53 +91,38 @@
             document.getElementById('game-container').appendChild(renderer.domElement);
 
             // 光照
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
             scene.add(ambientLight);
 
-            const sunLight = new THREE.DirectionalLight(0xffffff, 0.8);
-            sunLight.position.set(20, 30, 10);
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+            sunLight.position.set(20, 30, 15);
             sunLight.castShadow = true;
             sunLight.shadow.mapSize.width = 2048;
             sunLight.shadow.mapSize.height = 2048;
-            sunLight.shadow.camera.near = 0.5;
-            sunLight.shadow.camera.far = 100;
-            sunLight.shadow.camera.left = -30;
-            sunLight.shadow.camera.right = 30;
-            sunLight.shadow.camera.top = 30;
-            sunLight.shadow.camera.bottom = -30;
             scene.add(sunLight);
 
-            // 地面
             createGround();
+            createTree(-10, -4, 'left');
+            createTree(10, -4, 'right');
+            loadElsaModels();
 
-            // 两棵苹果树 - 放在后面
-            createTree(-10, -5, 'left');
-            createTree(10, -5, 'right');
-
-            // 周围的小动物
-            createAnimals();
-
-            // 交互
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2();
             window.addEventListener('click', onMouseClick);
             window.addEventListener('resize', onWindowResize);
+
+            generateQuestion();
+            animate();
         }
 
         function createGround() {
-            // 草地
-            const groundGeometry = new THREE.PlaneGeometry(100, 100);
-            const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x7CFC00 });
-            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshLambertMaterial({ color: 0x7CFC00 }));
             ground.rotation.x = -Math.PI / 2;
             ground.position.y = -0.5;
             ground.receiveShadow = true;
             scene.add(ground);
 
-            // 泥土小路
-            const pathGeometry = new THREE.PlaneGeometry(6, 100);
-            const pathMaterial = new THREE.MeshLambertMaterial({ color: 0xDEB887 });
-            const path = new THREE.Mesh(pathGeometry, pathMaterial);
+            const path = new THREE.Mesh(new THREE.PlaneGeometry(6, 100), new THREE.MeshLambertMaterial({ color: 0xDEB887 }));
             path.rotation.x = -Math.PI / 2;
             path.position.y = -0.48;
             scene.add(path);
@@ -275,19 +131,16 @@
         function createTree(x, z, side) {
             const treeGroup = new THREE.Group();
             treeGroup.position.set(x, 0, z);
-            treeGroup.userData = { side: side, clickable: true };
+            treeGroup.userData = { side: side };
 
             // 树干
-            const trunkGeometry = new THREE.CylinderGeometry(0.8, 1.2, 5, 8);
-            const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
-            const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 5, 8), new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
             trunk.position.y = 2.5;
             trunk.castShadow = true;
             treeGroup.add(trunk);
 
-            // 树冠 (多层圆球)
+            // 树冠
             const foliageMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
-            
             const foliage1 = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 8), foliageMaterial);
             foliage1.position.y = 6;
             foliage1.castShadow = true;
@@ -295,329 +148,167 @@
 
             const foliage2 = new THREE.Mesh(new THREE.SphereGeometry(2.5, 8, 8), foliageMaterial);
             foliage2.position.set(1.5, 7, 0);
-            foliage2.castShadow = true;
             treeGroup.add(foliage2);
 
             const foliage3 = new THREE.Mesh(new THREE.SphereGeometry(2.5, 8, 8), foliageMaterial);
             foliage3.position.set(-1.5, 7, 0);
-            foliage3.castShadow = true;
             treeGroup.add(foliage3);
 
-            // 苹果 (挂在树上)
-            const appleGeometry = new THREE.SphereGeometry(0.4, 8, 8);
+            // 苹果
             const appleMaterial = new THREE.MeshLambertMaterial({ color: 0xFF0000 });
-            
-            const applePositions = [
-                [1, 6.5, 0.5], [-1, 7, -0.5], [0.5, 8, -0.3],
-                [-0.5, 5.8, 0.8], [1.5, 7.5, -0.2]
-            ];
-
+            const applePositions = [[1, 6.5, 0.5], [-1, 7, -0.5], [0.5, 8, -0.3], [-0.5, 5.8, 0.8], [1.5, 7.5, -0.2]];
             applePositions.forEach(pos => {
-                const apple = new THREE.Mesh(appleGeometry, appleMaterial);
+                const apple = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), appleMaterial);
                 apple.position.set(pos[0], pos[1], pos[2]);
                 apple.castShadow = true;
                 apple.userData = { onTree: true, originalPos: [...pos], side: side };
                 treeGroup.add(apple);
-                
-                if (side === 'left') {
-                    leftApples.push(apple);
-                } else {
-                    rightApples.push(apple);
-                }
+                if (side === 'left') leftApples.push(apple);
+                else rightApples.push(apple);
             });
 
             scene.add(treeGroup);
-
-            if (side === 'left') {
-                leftTree = treeGroup;
-            } else {
-                rightTree = treeGroup;
-            }
+            if (side === 'left') leftTree = treeGroup;
+            else rightTree = treeGroup;
         }
 
-        function createAnimals() {
-            // 直接创建代码版本的艾莎（更稳定）
-            console.log('正在创建艾莎公主...');
-            createElsa(-12, 2);
-            createElsa(12, 2);
-            createElsa(0, -8);
-            createElsa(5, 10);
-            console.log('艾莎创建完成');
+        function loadElsaModels() {
+            const loader = new GLTFLoader();
+            loader.load('models/elsa.glb',
+                function(gltf) {
+                    console.log('艾莎模型加载成功');
+                    const elsa = gltf.scene;
+                    elsa.scale.setScalar(2.5);
+                    elsa.rotation.y = Math.PI;
+
+                    const positions = [{x: -14, z: 3}, {x: 14, z: 3}, {x: 0, z: -8}, {x: 6, z: 10}];
+                    positions.forEach(pos => {
+                        const elsaClone = elsa.clone();
+                        elsaClone.position.set(pos.x, 0.5, pos.z);
+                        elsaClone.userData = { originalY: 0.5, isHappy: false };
+                        scene.add(elsaClone);
+                        animals.push(elsaClone);
+                    });
+                    console.log('已创建 ' + animals.length + ' 个艾莎');
+                },
+                function(xhr) { console.log('加载进度: ' + (xhr.loaded / xhr.total * 100).toFixed(0) + '%'); },
+                function(error) { console.error('模型加载失败:', error); createFallbackElsa(); }
+            );
         }
 
-        function createElsa(x, z) {
-            const elsaGroup = new THREE.Group();
-            elsaGroup.position.set(x, 0, z);
-            elsaGroup.userData = { originalY: 0, originalRotY: 0, isHappy: false };
-
-            // 身体 - 蓝色公主裙
-            const dressMaterial = new THREE.MeshPhongMaterial({ 
-                color: 0x4FC3F7, 
-                shininess: 30,
-                specular: 0xffffff
+        function createFallbackElsa() {
+            console.log('使用备用艾莎');
+            const positions = [{x: -14, z: 3}, {x: 14, z: 3}, {x: 0, z: -8}, {x: 6, z: 10}];
+            positions.forEach(pos => {
+                const elsa = new THREE.Group();
+                const dressMat = new THREE.MeshPhongMaterial({ color: 0x4FC3F7, shininess: 30 });
+                const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.5, 8), dressMat);
+                skirt.position.y = 1.2;
+                skirt.rotation.x = Math.PI;
+                elsa.add(skirt);
+                const top = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.2, 8), dressMat);
+                top.position.y = 2.5;
+                elsa.add(top);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), new THREE.MeshPhongMaterial({ color: 0xFFE0BD }));
+                head.position.y = 3.5;
+                elsa.add(head);
+                const hair = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), new THREE.MeshPhongMaterial({ color: 0xFFD700, shininess: 50 }));
+                hair.position.set(0, 3.4, -0.2);
+                hair.scale.y = 1.3;
+                elsa.add(hair);
+                const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.15, 6), new THREE.MeshPhongMaterial({ color: 0xFFD700, shininess: 80 }));
+                crown.position.set(0, 3.9, 0.1);
+                crown.rotation.x = -0.3;
+                elsa.add(crown);
+                elsa.position.set(pos.x, 0.5, pos.z);
+                elsa.userData = { originalY: 0.5, isHappy: false };
+                scene.add(elsa);
+                animals.push(elsa);
             });
-            
-            // 裙子
-            const skirtGeometry = new THREE.ConeGeometry(1.2, 2.5, 8);
-            const skirt = new THREE.Mesh(skirtGeometry, dressMaterial);
-            skirt.position.y = 1.2;
-            skirt.rotation.x = Math.PI;
-            elsaGroup.add(skirt);
-
-            // 上身
-            const topGeometry = new THREE.CylinderGeometry(0.5, 0.7, 1.2, 8);
-            const top = new THREE.Mesh(topGeometry, dressMaterial);
-            top.position.y = 2.5;
-            elsaGroup.add(top);
-
-            // 头
-            const headGeometry = new THREE.SphereGeometry(0.5, 16, 16);
-            const skinMaterial = new THREE.MeshPhongMaterial({ color: 0xFFE0BD });
-            const head = new THREE.Mesh(headGeometry, skinMaterial);
-            head.position.y = 3.5;
-            elsaGroup.add(head);
-
-            // 头发 - 金色
-            const hairMaterial = new THREE.MeshPhongMaterial({ 
-                color: 0xFFD700, 
-                shininess: 50 
-            });
-            
-            // 后面头发
-            const backHairGeometry = new THREE.SphereGeometry(0.55, 16, 16);
-            backHairGeometry.scale(1, 1.3, 1);
-            const backHair = new THREE.Mesh(backHairGeometry, hairMaterial);
-            backHair.position.set(0, 3.4, -0.2);
-            elsaGroup.add(backHair);
-
-            // 头顶发髻
-            const bunGeometry = new THREE.SphereGeometry(0.25, 8, 8);
-            const bun = new THREE.Mesh(bunGeometry, hairMaterial);
-            bun.position.set(0, 4.1, 0);
-            elsaGroup.add(bun);
-
-            // 皇冠
-            const crownMaterial = new THREE.MeshPhongMaterial({ 
-                color: 0xFFD700, 
-                shininess: 80 
-            });
-            const crownGeometry = new THREE.CylinderGeometry(0.35, 0.4, 0.15, 6);
-            const crown = new THREE.Mesh(crownGeometry, crownMaterial);
-            crown.position.set(0, 3.9, 0.1);
-            crown.rotation.x = -0.3;
-            elsaGroup.add(crown);
-
-            // 皇冠尖
-            const tipGeometry = new THREE.ConeGeometry(0.08, 0.25, 4);
-            const tip = new THREE.Mesh(tipGeometry, crownMaterial);
-            tip.position.set(0, 4.05, 0.1);
-            elsaGroup.add(tip);
-
-            // 眼睛
-            const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
-            const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
-            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-            leftEye.position.set(-0.15, 3.55, 0.4);
-            elsaGroup.add(leftEye);
-            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-            rightEye.position.set(0.15, 3.55, 0.4);
-            elsaGroup.add(rightEye);
-
-            // 手臂
-            const armGeometry = new THREE.CapsuleGeometry(0.1, 0.8, 4, 8);
-            const leftArm = new THREE.Mesh(armGeometry, skinMaterial);
-            leftArm.position.set(-0.7, 2.3, 0);
-            leftArm.rotation.z = 0.3;
-            elsaGroup.add(leftArm);
-            const rightArm = new THREE.Mesh(armGeometry, skinMaterial);
-            rightArm.position.set(0.7, 2.3, 0);
-            rightArm.rotation.z = -0.3;
-            elsaGroup.add(rightArm);
-
-            // 缩放
-            elsaGroup.scale.setScalar(1.5);
-
-            scene.add(elsaGroup);
-            animals.push(elsaGroup);
         }
 
-        function createAnimal(x, z, type, color) {
-            const animalGroup = new THREE.Group();
-            animalGroup.position.set(x, 0.5, z);
+        function generateQuestion() {
+            gameState.leftTarget = Math.floor(Math.random() * 4) + 1;
+            gameState.rightTarget = Math.floor(Math.random() * 4) + 1;
+            gameState.currentAnswer = gameState.leftTarget + gameState.rightTarget;
+            gameState.leftCount = 0;
+            gameState.rightCount = 0;
+            gameState.waitingAnswer = false;
+            gameState.phase = 'left';
+            gameState.canClickLeft = true;
+            gameState.canClickRight = false;
 
-            const bodyMaterial = new THREE.MeshLambertMaterial({ color: color });
+            resetApples();
+            document.getElementById('question-text').textContent = gameState.leftTarget + ' + ' + gameState.rightTarget + ' = ?';
+            document.getElementById('hint-text').textContent = '请点击左边的树，掉下 ' + gameState.leftTarget + ' 个苹果！';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('answer-buttons').innerHTML = '';
+            document.getElementById('feedback').style.opacity = 0;
+        }
 
-            if (type === 'bear') {
-                // 身体
-                const body = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), bodyMaterial);
-                body.scale.y = 1.2;
-                body.position.y = 1;
-                animalGroup.add(body);
-                // 头
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 8), bodyMaterial);
-                head.position.set(0, 2.2, 0.5);
-                animalGroup.add(head);
-                // 耳朵
-                const ear1 = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), bodyMaterial);
-                ear1.position.set(-0.4, 2.8, 0.3);
-                animalGroup.add(ear1);
-                const ear2 = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), bodyMaterial);
-                ear2.position.set(0.4, 2.8, 0.3);
-                animalGroup.add(ear2);
-            } else if (type === 'rabbit') {
-                // 身体
-                const body = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 8), bodyMaterial);
-                body.scale.y = 1.3;
-                body.position.y = 0.8;
-                animalGroup.add(body);
-                // 头
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), bodyMaterial);
-                head.position.set(0, 1.8, 0.4);
-                animalGroup.add(head);
-                // 耳朵
-                const ear1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 4, 8), bodyMaterial);
-                ear1.position.set(-0.2, 2.5, 0.2);
-                animalGroup.add(ear1);
-                const ear2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 4, 8), bodyMaterial);
-                ear2.position.set(0.2, 2.5, 0.2);
-                animalGroup.add(ear2);
-            } else if (type === 'cat') {
-                // 身体
-                const body = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), bodyMaterial);
-                body.scale.y = 1.1;
-                body.position.y = 0.7;
-                animalGroup.add(body);
-                // 头
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), bodyMaterial);
-                head.position.set(0, 1.5, 0.3);
-                animalGroup.add(head);
-                // 耳朵
-                const ear1 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.4, 4), bodyMaterial);
-                ear1.position.set(-0.25, 1.9, 0.2);
-                ear1.rotation.x = -0.2;
-                animalGroup.add(ear1);
-                const ear2 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.4, 4), bodyMaterial);
-                ear2.position.set(0.25, 1.9, 0.2);
-                ear2.rotation.x = -0.2;
-                animalGroup.add(ear2);
-            } else if (type === 'dog') {
-                // 身体
-                const body = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 1.5), bodyMaterial);
-                body.position.y = 0.8;
-                animalGroup.add(body);
-                // 头
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), bodyMaterial);
-                head.position.set(0, 1.6, 0.5);
-                animalGroup.add(head);
-                // 耳朵
-                const ear1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.15), bodyMaterial);
-                ear1.position.set(-0.3, 1.8, 0.5);
-                animalGroup.add(ear1);
-                const ear2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.15), bodyMaterial);
-                ear2.position.set(0.3, 1.8, 0.5);
-                animalGroup.add(ear2);
-            }
-
-            animalGroup.userData = { originalY: 0.5, type: type, isHappy: false };
-            animalGroup.castShadow = true;
-            scene.add(animalGroup);
-            animals.push(animalGroup);
+        function resetApples() {
+            leftApples.forEach(a => { a.userData.onTree = true; a.position.set(a.userData.originalPos[0], a.userData.originalPos[1], a.userData.originalPos[2]); });
+            rightApples.forEach(a => { a.userData.onTree = true; a.position.set(a.userData.originalPos[0], a.userData.originalPos[1], a.userData.originalPos[2]); });
         }
 
         function onMouseClick(event) {
             mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
             raycaster.setFromCamera(mouse, camera);
             const intersects = raycaster.intersectObjects(scene.children, true);
-
             for (let intersect of intersects) {
                 let obj = intersect.object;
-                while (obj.parent && !obj.userData.side) {
-                    obj = obj.parent;
-                }
-
-                if (obj.userData.side) {
-                    const side = obj.userData.side;
-                    dropApple(side);
-                    break;
-                }
+                while (obj.parent && !obj.userData.side) obj = obj.parent;
+                if (obj.userData.side) { dropApple(obj.userData.side); break; }
             }
         }
 
         function dropApple(side) {
-            // 根据阶段判断是否允许点击
             if (side === 'left' && !gameState.canClickLeft) return;
             if (side === 'right' && !gameState.canClickRight) return;
 
             const apples = side === 'left' ? leftApples : rightApples;
             const target = side === 'left' ? gameState.leftTarget : gameState.rightTarget;
             const currentCount = side === 'left' ? gameState.leftCount : gameState.rightCount;
-            
             if (currentCount >= target) return;
 
-            const remainingApples = apples.filter(a => a.userData.onTree);
-            if (remainingApples.length === 0) return;
+            const remaining = apples.filter(a => a.userData.onTree);
+            if (remaining.length === 0) return;
 
-            const apple = remainingApples[0];
+            const apple = remaining[0];
             apple.userData.onTree = false;
-            
-            // 计算掉落目标位置 - 分开排列，方便计数
-            // 左边的苹果从左到右排列，右边的苹果从左到右排列
-            const leftStartX = -6;
-            const rightStartX = 2;
-            const spacing = 1.2; // 苹果之间的间距
-            
-            let targetX, targetZ;
-            if (side === 'left') {
-                targetX = leftStartX + currentCount * spacing;
-                targetZ = 8;
-            } else {
-                targetX = rightStartX + currentCount * spacing;
-                targetZ = 8;
-            }
-            
-            // 掉落动画 - 掉到前面地上
-            let dropY = apple.position.y;
-            let dropZ = apple.position.z;
-            let dropX = apple.position.x;
-            
-            const startX = dropX;
-            const startZ = dropZ;
-            
+
+            const leftStartX = -6, rightStartX = 2, spacing = 1.2;
+            const targetX = side === 'left' ? leftStartX + currentCount * spacing : rightStartX + currentCount * spacing;
+            const targetZ = 8;
+
+            let dropY = apple.position.y, dropX = apple.position.x, dropZ = apple.position.z;
+            const startX = dropX, startZ = dropZ;
+
             const dropInterval = setInterval(() => {
-                // 向目标位置移动
                 dropY -= 0.4;
                 dropX += (targetX - startX) * 0.05;
                 dropZ += (targetZ - startZ) * 0.05;
-                
                 apple.position.set(dropX, dropY, dropZ);
-                
-            if (dropY <= 0.5) {
+                if (dropY <= 0.5) {
                     clearInterval(dropInterval);
                     apple.position.set(targetX, 0.5, targetZ);
-                    
-                    // 弹跳动画
                     let bounce = 0;
                     const bounceInterval = setInterval(() => {
                         bounce++;
                         apple.position.y = 0.5 + Math.sin(bounce * 0.8) * 0.3;
-                        if (bounce >= 8) {
-                            clearInterval(bounceInterval);
-                            apple.position.y = 0.5;
-                        }
+                        if (bounce >= 8) { clearInterval(bounceInterval); apple.position.y = 0.5; }
                     }, 30);
                 }
             }, 20);
 
-            // 更新游戏状态
             if (side === 'left') {
                 gameState.leftCount++;
                 if (gameState.leftCount >= gameState.leftTarget) {
                     gameState.canClickLeft = false;
                     gameState.phase = 'right';
                     gameState.canClickRight = true;
-                    document.getElementById('hint-text').textContent = `请点击右边的树，掉下 ${gameState.rightTarget} 个苹果！`;
+                    document.getElementById('hint-text').textContent = '请点击右边的树，掉下 ' + gameState.rightTarget + ' 个苹果！';
                 }
             } else {
                 gameState.rightCount++;
@@ -625,32 +316,25 @@
                     gameState.canClickRight = false;
                     gameState.phase = 'answer';
                     showAnswerButtons();
-                    document.getElementById('hint-text').textContent = "数一数，一共有多少个苹果？";
+                    document.getElementById('hint-text').textContent = '数一数，一共有多少个苹果？';
                 }
             }
         }
 
         function showAnswerButtons() {
             gameState.waitingAnswer = true;
-            
             const container = document.getElementById('answer-buttons');
             container.innerHTML = '';
-            
-            // 生成可能的答案 (5以内)
             const correct = gameState.currentAnswer;
             const wrongAnswers = [];
             while (wrongAnswers.length < 3) {
                 const num = Math.floor(Math.random() * 6) + 1;
-                if (num !== correct && !wrongAnswers.includes(num)) {
-                    wrongAnswers.push(num);
-                }
+                if (num !== correct && !wrongAnswers.includes(num)) wrongAnswers.push(num);
             }
-            
             const options = [correct, ...wrongAnswers].sort(() => Math.random() - 0.5);
-            
             options.forEach((num, i) => {
                 const btn = document.createElement('button');
-                btn.className = `answer-btn btn-${i + 1}`;
+                btn.className = 'answer-btn btn-' + (i + 1);
                 btn.textContent = num;
                 btn.onclick = () => checkAnswer(num);
                 container.appendChild(btn);
@@ -659,176 +343,62 @@
 
         function checkAnswer(selected) {
             if (!gameState.waitingAnswer) return;
-            
             gameState.waitingAnswer = false;
             const feedback = document.getElementById('feedback');
-            
             if (selected === gameState.currentAnswer) {
-                // 正确
                 feedback.textContent = '🎉 太棒了！';
                 feedback.className = 'correct';
-                feedback.style.opacity = 1;
                 gameState.score += 1;
                 document.getElementById('score').textContent = gameState.score;
-                
-                // 动物们庆祝 - 跳起来
-                setTimeout(() => {
-                    animals.forEach(animal => {
-                        animalJump(animal);
-                    });
-                }, 200);
+                setTimeout(() => animals.forEach(a => animalJump(a)), 200);
             } else {
-                // 错误
                 feedback.textContent = '加油，再想想！💪';
                 feedback.className = 'wrong';
-                feedback.style.opacity = 1;
-                
-                // 动物们沮丧 - 低头
-                setTimeout(() => {
-                    animals.forEach(animal => {
-                        animalSad(animal);
-                    });
-                }, 200);
+                setTimeout(() => animals.forEach(a => animalSad(a)), 200);
             }
-            
-            setTimeout(() => {
-                feedback.style.opacity = 0;
-            }, 2000);
-
+            feedback.style.opacity = 1;
+            setTimeout(() => feedback.style.opacity = 0, 2000);
             document.getElementById('answer-buttons').innerHTML = '';
             document.getElementById('next-btn').style.display = 'block';
-            document.getElementById('hint-text').textContent = "";
         }
 
-        // 动物庆祝 - 开心跳起来
         function animalJump(animal) {
             const originalY = animal.userData.originalY;
             let jumpCount = 0;
-            
             function jump() {
                 jumpCount++;
-                // 上下跳动
                 const jumpHeight = Math.abs(Math.sin(jumpCount * 0.5)) * 2;
                 animal.position.y = originalY + jumpHeight;
-                
-                // 轻微左右摆动
                 animal.rotation.z = Math.sin(jumpCount * 0.3) * 0.1;
-                
-                if (jumpCount < 20) {
-                    setTimeout(jump, 80);
-                } else {
-                    // 恢复原位
-                    animal.position.y = originalY;
-                    animal.rotation.z = 0;
-                }
+                if (jumpCount < 20) setTimeout(jump, 80);
+                else { animal.position.y = originalY; animal.rotation.z = 0; }
             }
             jump();
         }
 
-        // 动物沮丧 - 低头
         function animalSad(animal) {
             const originalY = animal.userData.originalY;
-            
-            // 向下移动并低头
             animal.position.y = originalY - 0.3;
             animal.rotation.x = 0.3;
-            
-            // 摇晃身体
-            let shakeCount = 0;
-            function shake() {
-                shakeCount++;
-                animal.rotation.z = Math.sin(shakeCount * 0.5) * 0.1;
-                if (shakeCount < 15) {
-                    setTimeout(shake, 100);
-                } else {
-                    // 恢复
-                    setTimeout(() => {
-                        animal.position.y = originalY;
-                        animal.rotation.x = 0;
-                        animal.rotation.z = 0;
-                    }, 500);
-                }
-            }
-            setTimeout(shake, 500);
-        }
-
-        function generateQuestion() {
-            // 生成题目：5以内随机两个数
-            gameState.leftTarget = Math.floor(Math.random() * 4) + 1;
-            gameState.rightTarget = Math.floor(Math.random() * 4) + 1;
-            gameState.currentAnswer = gameState.leftTarget + gameState.rightTarget;
-            
-            // 重置当前点击数
-            gameState.leftCount = 0;
-            gameState.rightCount = 0;
-            gameState.waitingAnswer = false;
-            gameState.phase = 'left';
-            gameState.canClickLeft = true;
-            gameState.canClickRight = false;
-
-            // 重置苹果位置
-            resetApples();
-
-            // 显示题目
-            document.getElementById('question-text').textContent = `${gameState.leftTarget} + ${gameState.rightTarget} = ?`;
-            document.getElementById('hint-text').textContent = `请点击左边的树，掉下 ${gameState.leftTarget} 个苹果！`;
-            document.getElementById('next-btn').style.display = 'none';
-            document.getElementById('answer-buttons').innerHTML = '';
-            
-            // 隐藏反馈
-            const feedback = document.getElementById('feedback');
-            feedback.style.opacity = 0;
-        }
-
-        function resetApples() {
-            leftApples.forEach(apple => {
-                apple.userData.onTree = true;
-                apple.position.set(
-                    apple.userData.originalPos[0],
-                    apple.userData.originalPos[1],
-                    apple.userData.originalPos[2]
-                );
-            });
-            rightApples.forEach(apple => {
-                apple.userData.onTree = true;
-                apple.position.set(
-                    apple.userData.originalPos[0],
-                    apple.userData.originalPos[1],
-                    apple.userData.originalPos[2]
-                );
-            });
-        }
-
-        document.getElementById('next-btn').onclick = generateQuestion;
-
-        function updateCamera() {
-            const aspect = window.innerWidth / window.innerHeight;
-            if (!camera) {
-                camera = new THREE.PerspectiveCamera(60, aspect, 0.1, 1000);
-            } else {
-                camera.aspect = aspect;
-                camera.updateProjectionMatrix();
-            }
+            setTimeout(() => { animal.position.y = originalY; animal.rotation.x = 0; }, 1000);
         }
 
         function onWindowResize() {
-            updateCamera();
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
         function animate() {
             requestAnimationFrame(animate);
-            
-            // 动物轻微浮动
             const time = Date.now() * 0.001;
             animals.forEach((animal, i) => {
-                if (!animal.userData.isHappy) {
-                    animal.position.y = animal.userData.originalY + Math.sin(time + i) * 0.05;
-                }
+                if (!animal.userData.isHappy) animal.position.y = animal.userData.originalY + Math.sin(time + i) * 0.05;
             });
-            
             renderer.render(scene, camera);
         }
+
+        document.getElementById('next-btn').onclick = generateQuestion;
     </script>
 </body>
 </html>

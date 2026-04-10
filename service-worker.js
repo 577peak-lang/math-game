@@ -1,9 +1,11 @@
-const CACHE_NAME = 'math-game-v1';
+const CACHE_NAME = 'math-game-v3';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  'https://unpkg.com/three@0.154.0/build/three.min.js'
+  '/models/elsa.glb',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 ];
 
 self.addEventListener('install', (event) => {
