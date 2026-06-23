@@ -1,0 +1,26 @@
+{
+  "name": "daily-task-plugin",
+  "version": "1.0.0",
+  "description": "每日待处理任务管理插件",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder build --win --publish never"
+  },
+  "build": {
+    "appId": "com.dailytask.plugin",
+    "productName": "每日任务插件",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
