@@ -3,16 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
   <title>每日任务插件</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app"></div>
+  <div class="container">
+    <!-- 顶部区域 -->
+    <header class="header">
+      <div class="date-display" id="current-date"></div>
+      <div class="input-group">
+        <input type="text" id="task-input" placeholder="输入新任务..." maxlength="100">
+        <button id="add-btn" class="btn btn-primary">添加</button>
+      </div>
+    </header>
+
+    <!-- 任务列表区域 -->
+    <main class="task-list" id="task-list">
+      <!-- 任务项将通过 JavaScript 动态生成 -->
+    </main>
+
+    <!-- 底部区域 -->
+    <footer class="footer">
+      <div class="stats">
+        <span>总计: <span id="total-count">0</span></span>
+        <span>已完成: <span id="completed-count">0</span></span>
+        <span>未完成: <span id="pending-count">0</span></span>
+      </div>
+      <button id="clear-btn" class="btn btn-secondary">清空已完成</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
