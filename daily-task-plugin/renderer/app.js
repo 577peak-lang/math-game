@@ -89,6 +89,13 @@ function toggleTask(taskId) {
 
 // 清空已完成任务
 function clearCompletedTasks() {
+  const completedCount = tasks.filter(task => task.completed).length;
+  if (completedCount === 0) return;
+  
+  if (!confirm('确定清空所有已完成任务？此操作不可撤销。')) {
+    return;
+  }
+  
   tasks = tasks.filter(task => !task.completed);
   saveTasks();
   renderTasks();
