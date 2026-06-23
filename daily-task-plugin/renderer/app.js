@@ -1,3 +1,57 @@
+// 全局错误处理
+window.onerror = function(msg, url, line, col, error) {
+  console.error('JavaScript 错误:', error);
+  showNotification('发生了一个错误，请重试', 'error');
+  return false;
+};
+
+// 通知函数
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.textContent = message;
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+  `;
+  
+  if (type === 'error') {
+    notification.style.backgroundColor = '#F44336';
+  } else if (type === 'success') {
+    notification.style.backgroundColor = '#4CAF50';
+  } else {
+    notification.style.backgroundColor = '#2196F3';
+  }
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease';
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+// 添加 CSS 动画
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+  }
+`;
+document.head.appendChild(style);
+
 // 全局变量
 let currentDate = new Date();
 let tasks = [];

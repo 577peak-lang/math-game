@@ -56,25 +56,44 @@ app.on('window-all-closed', () => {
   }
 });
 
-// IPC 处理程序
+// IPC 处理程序（增强版）
 ipcMain.handle('get-tasks', async (event, date) => {
   try {
+    if (!date || typeof date !== 'string') {
+      throw new Error('无效的日期参数');
+    }
+    
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
     return data.tasks[date] || [];
   } catch (error) {
-    console.error('读取任务失败:', error);
+    console.error('读取任务失败:', error.message);
     return [];
   }
 });
 
 ipcMain.handle('save-tasks', async (event, date, tasks) => {
   try {
+    if (!date || typeof date !== 'string') {
+      throw new Error('无效的日期参数');
+    }
+    
+    if (!Array.isArray(tasks)) {
+      throw new Error('任务数据格式错误');
+    }
+    
+    // 验证任务结构
+    for (const task of tasks) {
+      if (!task.id || !task.text || typeof task.completed !== 'boolean') {
+        throw new Error('任务结构不完整');
+      }
+    }
+    
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
     data.tasks[date] = tasks;
     fs.writeFileSync(dataFile, JSON.stringify(data, null, 2));
     return true;
   } catch (error) {
-    console.error('保存任务失败:', error);
+    console.error('保存任务失败:', error.message);
     return false;
   }
 });
