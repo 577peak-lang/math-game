@@ -55,6 +55,7 @@ document.head.appendChild(style);
 // 全局变量
 let currentDate = new Date();
 let tasks = [];
+let isAnimating = false;
 
 // DOM 元素
 const currentDateElement = document.getElementById('current-date');
@@ -86,6 +87,14 @@ function setupEventListeners() {
     if (e.key === 'Enter') addTask();
   });
   clearBtn.addEventListener('click', clearCompletedTasks);
+  
+  // 事件委托：任务列表点击
+  taskList.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-task-id]');
+    if (button) {
+      toggleTask(button.dataset.taskId);
+    }
+  });
 }
 
 // 加载任务
@@ -146,26 +155,42 @@ function addTask() {
 
 // 切换任务状态（带动画）
 function toggleTask(taskId) {
-  const taskElement = document.querySelector(`[onclick="toggleTask('${taskId}')"]`).closest('.task-item');
+  // 防止动画期间重复操作
+  if (isAnimating) return;
+  
+  const button = document.querySelector(`[data-task-id="${taskId}"]`);
+  if (!button) return;
+  
+  const taskElement = button.closest('.task-item');
+  if (!taskElement) return;
+  
+  // 锁定动画状态
+  isAnimating = true;
   
   // 添加完成动画
   taskElement.classList.add('completing');
   
-  // 延迟更新状态，让动画完成
+  // 延迟更新状态，让动画完成（CSS 动画时长为 0.5s）
   setTimeout(() => {
     const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
+    if (!task) {
+      isAnimating = false;
+      return;
+    }
 
     task.completed = !task.completed;
     task.completedAt = task.completed ? new Date().toISOString() : null;
     saveTasks();
     renderTasks();
     
+    // 解锁
+    isAnimating = false;
+    
     // 显示通知
     if (task.completed) {
       showNotification('任务已完成！', 'success');
     }
-  }, 300);
+  }, 500);
 }
 
 // 清空已完成任务
@@ -197,7 +222,7 @@ function renderTasks() {
         <div class="task-icon">${task.completed ? '✅' : '⚠️'}</div>
         <div class="task-text">${escapeHtml(task.text)}</div>
         <button class="task-btn complete-btn"
-                onclick="toggleTask('${task.id}')"
+                data-task-id="${task.id}"
                 ${task.completed ? 'disabled' : ''}>
           ${task.completed ? '已完成' : '完成'}
         </button>
@@ -258,5 +283,4 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-// 暴露函数到全局作用域
-window.toggleTask = toggleTask;
+
