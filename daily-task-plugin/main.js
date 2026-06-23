@@ -93,8 +93,12 @@ ipcMain.handle('get-all-dates', async () => {
 function autoCarryOverTasks() {
   try {
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
-    const today = formatDate(new Date());
-    const tomorrow = formatDate(new Date(Date.now() + 86400000));
+    const now = new Date();
+    const today = formatDate(now);
+    
+    // 使用更健壮的日期计算方式，避免夏令时问题
+    const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = formatDate(tomorrowDate);
     
     // 获取今天的任务
     const todayTasks = data.tasks[today] || [];
@@ -143,6 +147,14 @@ function scheduleDailyCheck() {
   midnight.setHours(24, 0, 0, 0);
   
   const timeUntilMidnight = midnight - now;
+  
+  // 边界条件处理：如果 timeUntilMidnight <= 0，立即执行并设置下一个定时器
+  if (timeUntilMidnight <= 0) {
+    autoCarryOverTasks();
+    // 重新设置定时器
+    scheduleDailyCheck();
+    return;
+  }
   
   setTimeout(() => {
     autoCarryOverTasks();
