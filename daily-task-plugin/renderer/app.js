@@ -95,9 +95,10 @@ async function loadTasks() {
     tasks = await window.electronAPI.getTasks(dateStr);
     renderTasks();
   } catch (error) {
-    console.error('加载任务失败:', error);
+    console.error('加载任务失败:', error.message || error);
     tasks = [];
     renderTasks();
+    showNotification('任务加载失败，已重置为空白', 'error');
   }
 }
 
@@ -107,7 +108,8 @@ async function saveTasks() {
   try {
     await window.electronAPI.saveTasks(dateStr, tasks);
   } catch (error) {
-    console.error('保存任务失败:', error);
+    console.error('保存任务失败:', error.message || error);
+    showNotification('任务保存失败，数据可能丢失', 'error');
   }
 }
 

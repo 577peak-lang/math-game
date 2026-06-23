@@ -86,6 +86,13 @@ ipcMain.handle('save-tasks', async (event, date, tasks) => {
       if (!task.id || !task.text || typeof task.completed !== 'boolean') {
         throw new Error('任务结构不完整');
       }
+      // 检查可选字段的类型（如果存在）
+      if (task.createdAt !== undefined && typeof task.createdAt !== 'string') {
+        throw new Error('createdAt 字段类型错误');
+      }
+      if (task.completedAt !== undefined && task.completedAt !== null && typeof task.completedAt !== 'string') {
+        throw new Error('completedAt 字段类型错误');
+      }
     }
     
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
@@ -103,7 +110,7 @@ ipcMain.handle('get-all-dates', async () => {
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
     return Object.keys(data.tasks);
   } catch (error) {
-    console.error('获取日期列表失败:', error);
+    console.error('获取日期列表失败:', error.message);
     return [];
   }
 });
@@ -146,7 +153,7 @@ function autoCarryOverTasks() {
     
     return true;
   } catch (error) {
-    console.error('自动归类任务失败:', error);
+    console.error('自动归类任务失败:', error.message);
     return false;
   }
 }
