@@ -1,0 +1,9 @@
+{
+  "plugin": [
+    "oh-my-opencode",
+    "opencode-background-agents",
+    "opencode-wakatime",
+    "opencode-browser",
+    "opencode-pty"
+  ]
+}
