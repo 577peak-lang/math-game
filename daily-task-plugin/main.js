@@ -2,20 +2,8 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-// 数据文件路径
-const dataDir = path.join(app.getPath('userData'), 'data');
-const dataFile = path.join(dataDir, 'tasks.json');
-
-// 确保数据目录存在
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
-
-// 初始化数据文件
-if (!fs.existsSync(dataFile)) {
-  fs.writeFileSync(dataFile, JSON.stringify({ tasks: {} }, null, 2));
-}
-
+let dataDir;
+let dataFile;
 let mainWindow;
 
 function createWindow() {
@@ -35,6 +23,20 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // 数据文件路径
+  dataDir = path.join(app.getPath('userData'), 'data');
+  dataFile = path.join(dataDir, 'tasks.json');
+
+  // 确保数据目录存在
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+
+  // 初始化数据文件
+  if (!fs.existsSync(dataFile)) {
+    fs.writeFileSync(dataFile, JSON.stringify({ tasks: {} }, null, 2));
+  }
+
   createWindow();
   
   app.on('activate', () => {
