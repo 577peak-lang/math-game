@@ -116,7 +116,10 @@ async function saveTasks() {
 // 添加任务
 function addTask() {
   const text = taskInput.value.trim();
-  if (!text) return;
+  if (!text) {
+    showNotification('请输入任务内容', 'error');
+    return;
+  }
 
   const newTask = {
     id: `task_${Date.now()}`,
@@ -130,17 +133,39 @@ function addTask() {
   taskInput.value = '';
   saveTasks();
   renderTasks();
+  
+  // 为新添加的任务添加动画
+  const newTaskElement = taskList.lastElementChild;
+  if (newTaskElement) {
+    newTaskElement.classList.add('adding');
+    setTimeout(() => newTaskElement.classList.remove('adding'), 300);
+  }
+  
+  showNotification('任务已添加', 'success');
 }
 
-// 切换任务状态
+// 切换任务状态（带动画）
 function toggleTask(taskId) {
-  const task = tasks.find(t => t.id === taskId);
-  if (!task) return;
+  const taskElement = document.querySelector(`[onclick="toggleTask('${taskId}')"]`).closest('.task-item');
+  
+  // 添加完成动画
+  taskElement.classList.add('completing');
+  
+  // 延迟更新状态，让动画完成
+  setTimeout(() => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
 
-  task.completed = !task.completed;
-  task.completedAt = task.completed ? new Date().toISOString() : null;
-  saveTasks();
-  renderTasks();
+    task.completed = !task.completed;
+    task.completedAt = task.completed ? new Date().toISOString() : null;
+    saveTasks();
+    renderTasks();
+    
+    // 显示通知
+    if (task.completed) {
+      showNotification('任务已完成！', 'success');
+    }
+  }, 300);
 }
 
 // 清空已完成任务
@@ -189,9 +214,33 @@ function updateStats() {
   const completed = tasks.filter(t => t.completed).length;
   const pending = total - completed;
 
+  // 保存旧值用于比较
+  const oldTotal = parseInt(totalCount.textContent) || 0;
+  const oldCompleted = parseInt(completedCount.textContent) || 0;
+  const oldPending = parseInt(pendingCount.textContent) || 0;
+
   totalCount.textContent = total;
   completedCount.textContent = completed;
   pendingCount.textContent = pending;
+
+  // 如果数值变化，添加动画效果
+  if (total !== oldTotal) {
+    animateStatChange(totalCount);
+  }
+  if (completed !== oldCompleted) {
+    animateStatChange(completedCount);
+  }
+  if (pending !== oldPending) {
+    animateStatChange(pendingCount);
+  }
+}
+
+// 统计数字变化动画
+function animateStatChange(element) {
+  element.classList.add('changed');
+  setTimeout(() => {
+    element.classList.remove('changed');
+  }, 500);
 }
 
 // 格式化日期

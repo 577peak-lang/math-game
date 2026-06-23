@@ -194,3 +194,74 @@ body {
 .empty-state-text {
   font-size: 16px;
 }
+
+/* 任务完成动画 */
+.task-item.completing {
+  animation: completeAnimation 0.5s ease;
+}
+
+@keyframes completeAnimation {
+  0% {
+    transform: scale(1);
+    background-color: white;
+  }
+  50% {
+    transform: scale(1.02);
+    background-color: #e8f5e9;
+  }
+  100% {
+    transform: scale(1);
+    background-color: white;
+  }
+}
+
+/* 任务添加动画 */
+.task-item.adding {
+  animation: addAnimation 0.3s ease;
+}
+
+@keyframes addAnimation {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 按钮点击效果 */
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* 输入框聚焦效果 */
+#task-input:focus {
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+}
+
+/* 统计数字动画 */
+.stat-number {
+  transition: transform 0.3s ease;
+}
+
+.stat-number.changed {
+  animation: numberChange 0.5s ease;
+}
+
+@keyframes numberChange {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* 空状态动画 */
+.empty-state-icon {
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
