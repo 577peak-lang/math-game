@@ -38,6 +38,10 @@ app.whenReady().then(() => {
   }
 
   createWindow();
+  autoCarryOverTasks(); // 启动时检查并归类
+  
+  // 设置定时器，每天午夜检查一次
+  scheduleDailyCheck();
   
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -84,3 +88,65 @@ ipcMain.handle('get-all-dates', async () => {
     return [];
   }
 });
+
+// 自动归类未完成任务到第二天
+function autoCarryOverTasks() {
+  try {
+    const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+    const today = formatDate(new Date());
+    const tomorrow = formatDate(new Date(Date.now() + 86400000));
+    
+    // 获取今天的任务
+    const todayTasks = data.tasks[today] || [];
+    
+    // 筛选未完成任务
+    const pendingTasks = todayTasks.filter(task => !task.completed);
+    
+    if (pendingTasks.length > 0) {
+      // 获取明天的任务（如果不存在则初始化）
+      if (!data.tasks[tomorrow]) {
+        data.tasks[tomorrow] = [];
+      }
+      
+      // 将未完成任务添加到明天的任务列表
+      // 避免重复添加
+      const existingTaskIds = new Set(data.tasks[tomorrow].map(t => t.id));
+      const newTasks = pendingTasks.filter(task => !existingTaskIds.has(task.id));
+      
+      data.tasks[tomorrow] = [...data.tasks[tomorrow], ...newTasks];
+      
+      // 保存更新后的数据
+      fs.writeFileSync(dataFile, JSON.stringify(data, null, 2));
+      
+      console.log(`已将 ${newTasks.length} 个未完成任务归类到明天`);
+    }
+    
+    return true;
+  } catch (error) {
+    console.error('自动归类任务失败:', error);
+    return false;
+  }
+}
+
+// 格式化日期函数
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// 定时检查函数
+function scheduleDailyCheck() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  
+  const timeUntilMidnight = midnight - now;
+  
+  setTimeout(() => {
+    autoCarryOverTasks();
+    // 重新设置定时器，24小时后再次执行
+    scheduleDailyCheck();
+  }, timeUntilMidnight);
+}
